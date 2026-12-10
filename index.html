@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <title>GreenClover Eco Cleaning: cleaning cost estimate</title>
-<meta name="description" content="Estimate the price of Standard or Deep Cleaning for your home by size, rooms, condition and frequency.">
+<meta name="description" content="Estimate the price of Standard or Deep Cleaning for your home by bedrooms, bathrooms, home size and frequency.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -37,18 +37,8 @@
       <section class="group" aria-labelledby="size-title">
         <h2 class="group__title" id="size-title">Your home</h2>
         <div class="list">
-          <label class="row" for="area">
-            <span class="row__label">Home size</span>
-            <span class="area-input">
-              <input type="number" id="area" name="area" inputmode="numeric" min="300" max="20000" step="50" value="2000" aria-describedby="area-msg">
-              <span>sq ft</span>
-            </span>
-          </label>
-          <div class="row slider-row">
-            <input class="slider" type="range" id="area-range" min="300" max="10000" step="50" value="2000" aria-label="Home size slider">
-          </div>
           <div class="row">
-            <span class="row__label" id="beds-label">Bedrooms</span>
+            <span class="row__label" id="beds-label">Bedrooms<span class="row__sub">A studio counts as 1.</span></span>
             <output class="count" id="beds" aria-live="polite">3</output>
             <span class="stepper" role="group" aria-labelledby="beds-label">
               <button type="button" data-step="beds" data-dir="-1" aria-label="Fewer bedrooms"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
@@ -56,39 +46,35 @@
             </span>
           </div>
           <div class="row">
-            <span class="row__label" id="baths-label">Bathrooms<span class="row__sub">A half bath has a toilet and sink, no shower.</span></span>
+            <span class="row__label" id="baths-label">Bathrooms<span class="row__sub">The first bathroom is included. A half bath has a toilet and sink, no shower.</span></span>
             <output class="count" id="baths" aria-live="polite">2</output>
             <span class="stepper" role="group" aria-labelledby="baths-label">
               <button type="button" data-step="baths" data-dir="-1" aria-label="Fewer bathrooms"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
               <button type="button" data-step="baths" data-dir="1" aria-label="More bathrooms"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg></button>
             </span>
           </div>
+          <label class="row" for="size">
+            <span class="row__label">Home size</span>
+            <select class="picker" id="size" name="size" aria-describedby="size-msg"></select>
+          </label>
         </div>
-        <p class="footnote" id="area-msg">Living area in square feet, 300 to 10,000.</p>
+        <p class="footnote" id="size-msg">Living area. Over 10,000 sq ft we price each home individually.</p>
       </section>
-
-      <fieldset class="group">
-        <legend class="group__title">Home condition</legend>
-        <div class="opts" id="condition-opts"></div>
-      </fieldset>
 
       <fieldset class="group">
         <legend class="group__title">How often</legend>
         <div class="opts" id="frequency-opts"></div>
       </fieldset>
-
-      <fieldset class="group">
-        <legend class="group__title">Additional services</legend>
-        <div class="list" id="addon-opts"></div>
-      </fieldset>
     </form>
 
     <aside class="estimate" id="estimate" aria-live="polite" aria-labelledby="estimate-label">
-      <span class="estimate__label" id="estimate-label">Estimated price</span>
+      <span class="estimate__label" id="estimate-label">Preliminary Estimate</span>
       <div class="estimate__price" id="price"></div>
-      <p class="estimate__note" id="price-note">This is an estimate, not a final quote. We confirm the price after a Quick Walkthrough of your home (15 to 20 minutes).</p>
+      <p class="estimate__first" id="first-visit"></p>
+      <p class="estimate__note" id="price-note"></p>
       <ul class="breakdown" id="breakdown"></ul>
       <p class="extra">Same-day cleaning (less than 24 hours’ notice) and Saturday cleaning cost 20% more. We agree on them individually.</p>
+      <p class="extra">Additional services are priced separately, see <a href="#">Additional Services</a>.</p>
       <a class="btn btn--primary" href="#request" id="to-request">Request this cleaning</a>
       <a class="link" href="#request" id="to-estimate" hidden>Request an individual estimate</a>
       <a class="btn btn--tinted" href="sms:+17045550100" id="text-us">Text us</a>
@@ -100,6 +86,8 @@
     <p>We’ll contact you to schedule the walkthrough and confirm the price.</p>
     <div class="summary" id="summary"></div>
     <form id="request-form" novalidate>
+      <input type="hidden" name="estimate" id="r-estimate">
+      <input type="hidden" name="source" id="r-source">
       <div class="req-grid">
         <div class="tf">
           <input class="tf__input" id="r-name" name="name" autocomplete="name" placeholder=" " required>
@@ -130,60 +118,79 @@
   </section>
 
   <div class="mbar" id="mbar" aria-hidden="true">
-    <span class="mbar__price"><small>Estimated price</small><span id="mbar-price"></span></span>
+    <span class="mbar__price"><small>Preliminary Estimate</small><span id="mbar-price"></span></span>
     <a class="btn btn--primary" href="#estimate" tabindex="-1">See estimate</a>
   </div>
 
-  <p class="proto" lang="ru">Прототип для согласования логики. Ставки, коэффициенты и допуслуги тестовые, их заменят цифры заказчицы. Форма никуда не отправляет. Номер для Text us тестовый.</p>
+  <p class="proto" lang="ru">Прототип для согласования логики. Цены в таблице, надбавки за площадь и доплаты за ванные тестовые, их заменят цифры заказчицы. Строку о первом визите (Initial Deep Cleaning) нужно подтвердить. Форма никуда не отправляет. Номер для Text us тестовый.</p>
 </main>
 
 <script>
-/* ===== All rates in one place. Test values — replace with GreenClover's numbers. ===== */
+/* ===== All prices in one place. Test values — replace with GreenClover's numbers. =====
+   Price per visit = table price (bedrooms × frequency) + extra bathrooms + home size surcharge,
+   never below the minimum order. Whole dollars, rounded up. */
 var CONFIG = {
-  maxArea: 10000,              // above this: no automatic price, individual estimate
-  minArea: 300,
-  baseFee: 50,                 // per visit, USD
-  ratePerSqFt: 0.05,           // USD per sq ft
-  perBedroom: 12,
-  perBathroom: 18,             // a half bath counts as 0.5
-  spread: 0.10,                // shown as a range: price −10% … +10%. Set 0 for a single number
+  minimum: 200,                       // minimum order, USD
+  beds: { min: 1, max: 5 },           // 5 means "5 or more"
+  baths: { min: 1, max: 6, included: 1 },   // full bathrooms included in the table price
   types: {
-    standard: { name: 'Standard Cleaning', factor: 1.0, minimum: 140,
+    standard: {
+      name: 'Standard Cleaning',
+      extraBath: 25,                  // each full bathroom over the included one
+      halfBath: 0,                    // each half bath
       frequencies: [
-        { id: 'weekly',   name: 'Weekly',        factor: 0.85, note: '15% off' },
-        { id: 'biweekly', name: 'Bi-weekly',     factor: 0.90, note: '10% off', default: true },
-        { id: 'every3',   name: 'Every 3 weeks', factor: 0.95, note: '5% off' },
-        { id: 'monthly',  name: 'Monthly',       factor: 1.00, note: 'Base price' }
-      ] },
-    deep: { name: 'Deep Cleaning', factor: 1.6, minimum: 250,
+        { id: 'weekly',   name: 'Weekly' },
+        { id: 'biweekly', name: 'Bi-weekly', default: true },
+        { id: 'every3',   name: 'Every 3 weeks' },
+        { id: 'monthly',  name: 'Monthly' }
+      ],
+      // bedrooms: price per visit for each frequency
+      prices: {
+        1: { weekly: 200, biweekly: 205, every3: 215, monthly: 225 },
+        2: { weekly: 210, biweekly: 225, every3: 235, monthly: 250 },
+        3: { weekly: 235, biweekly: 250, every3: 265, monthly: 280 },
+        4: { weekly: 265, biweekly: 285, every3: 300, monthly: 320 },
+        5: { weekly: 300, biweekly: 320, every3: 340, monthly: 360 }
+      }
+    },
+    deep: {
+      name: 'Deep Cleaning',
+      extraBath: 40,
+      halfBath: 0,
       frequencies: [
-        { id: 'initial', name: 'Initial Deep Cleaning',  factor: 1.0, note: 'Before regular visits', default: true },
-        { id: 'onetime', name: 'One-time Deep Cleaning', factor: 1.1, note: 'Single visit' }
-      ] }
+        { id: 'initial', name: 'Initial Deep Cleaning', default: true },
+        { id: 'onetime', name: 'One-time Deep Cleaning' }
+      ],
+      prices: {
+        1: { initial: 300, onetime: 330 },
+        2: { initial: 340, onetime: 375 },
+        3: { initial: 400, onetime: 440 },
+        4: { initial: 470, onetime: 520 },
+        5: { initial: 540, onetime: 600 }
+      }
+    }
   },
-  conditions: [
-    { id: 'kept',    name: 'Well kept',              factor: 1.00, note: 'Cleaned regularly' },
-    { id: 'average', name: 'Average',                factor: 1.15, note: 'Some build-up', default: true },
-    { id: 'extra',   name: 'Needs extra attention',  factor: 1.30, note: 'Not cleaned in months' }
+  // Home size ranges and the surcharge per visit for each type of cleaning
+  sizes: [
+    { id: 's1',   name: 'Under 1,000 sq ft',    add: { standard: 0,   deep: 0 } },
+    { id: 's2',   name: '1,000–1,999 sq ft',    add: { standard: 0,   deep: 0 } },
+    { id: 's3',   name: '2,000–2,999 sq ft',    add: { standard: 30,  deep: 50 }, default: true },
+    { id: 's4',   name: '3,000–4,999 sq ft',    add: { standard: 60,  deep: 100 } },
+    { id: 's5',   name: '5,000–7,499 sq ft',    add: { standard: 120, deep: 200 } },
+    { id: 's6',   name: '7,500–10,000 sq ft',   add: { standard: 200, deep: 320 } },
+    { id: 'over', name: 'Over 10,000 sq ft',    individual: true }
   ],
-  addons: [
-    { id: 'fridge',   name: 'Inside the fridge',     price: 35, types: ['standard', 'deep'] },
-    { id: 'oven',     name: 'Inside the oven',       price: 35, types: ['standard', 'deep'] },
-    { id: 'cabinets', name: 'Inside cabinets',       price: 40, types: ['standard', 'deep'] },
-    { id: 'windows',  name: 'Interior windows',      price: 40, types: ['standard', 'deep'] },
-    { id: 'baseboards', name: 'Detailed baseboards', price: 30, types: ['standard'] },
-    { id: 'laundry',  name: 'Laundry, wash and fold', price: 25, types: ['standard', 'deep'] }
-  ],
-  limits: { beds: [0, 8], baths: [1, 6] },
-  textPhone: '+17045550100'    // "Text us" number, E.164. Test value (555-01xx is reserved for fiction) — replace with GreenClover's
+  // With Standard Cleaning, also show the price of this Deep Cleaning option before regular visits. null to hide.
+  firstVisit: 'initial',
+  textPhone: '+17045550100'           // "Text us" number, E.164. Test value (555-01xx is reserved for fiction) — replace with GreenClover's
 };
 
 /* ===== Calculator ===== */
 var $ = function (id) { return document.getElementById(id); };
-var state = { type: 'standard', area: 2000, beds: 3, baths: 2, condition: 'average', frequency: null, addons: {} };
+var state = { type: 'standard', size: null, beds: 3, baths: 2, frequency: null };
 var money = function (n) { return '$' + Math.ceil(n).toLocaleString('en-US'); };
-var pct = function (f) { var p = Math.round((f - 1) * 100); return (p > 0 ? '+' : '−') + Math.abs(p) + '%'; };
 var fmtBaths = function (b) { return String(b).replace('.5', '½'); };
+var fmtBeds = function (n) { return n >= CONFIG.beds.max ? CONFIG.beds.max + '+' : String(n); };
 
 function find(list, id) { for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i]; return null; }
 function defaultOf(list) { for (var i = 0; i < list.length; i++) if (list[i].default) return list[i].id; return list[0].id; }
@@ -193,90 +200,69 @@ function renderOptions() {
   if (!find(t.frequencies, state.frequency)) state.frequency = defaultOf(t.frequencies);
   $('frequency-opts').innerHTML = t.frequencies.map(function (f) {
     return '<div class="opt"><input type="radio" name="frequency" id="f-' + f.id + '" value="' + f.id + '"' + (f.id === state.frequency ? ' checked' : '') + '>' +
-      '<label for="f-' + f.id + '"><span class="opt__name">' + f.name + '</span><span class="opt__note">' + f.note + '</span></label></div>';
-  }).join('');
-  $('condition-opts').innerHTML = CONFIG.conditions.map(function (c) {
-    return '<div class="opt"><input type="radio" name="condition" id="c-' + c.id + '" value="' + c.id + '"' + (c.id === state.condition ? ' checked' : '') + '>' +
-      '<label for="c-' + c.id + '"><span class="opt__name">' + c.name + '</span><span class="opt__note">' + c.note + '</span></label></div>';
-  }).join('');
-  $('addon-opts').innerHTML = CONFIG.addons.map(function (a) {
-    var ok = a.types.indexOf(state.type) !== -1;
-    if (!ok) delete state.addons[a.id];
-    return '<label class="row"><span class="row__label">' + a.name + (ok ? '' : '<span class="row__sub">Included in Deep Cleaning</span>') + '</span>' +
-      '<span class="row__detail">+' + money(a.price) + '</span>' +
-      '<input class="switch" type="checkbox" role="switch" name="addon" value="' + a.id + '"' + (state.addons[a.id] ? ' checked' : '') + (ok ? '' : ' disabled') + '></label>';
+      '<label for="f-' + f.id + '"><span class="opt__name">' + f.name + '</span><span class="opt__note" id="f-' + f.id + '-note"></span></label></div>';
   }).join('');
 }
 
-/* Price as shown: a range around the total, never below the minimum order; rounded up to whole dollars */
-function priceText(r) {
-  if (!CONFIG.spread) return money(r.total);
-  var lo = Math.max(r.total * (1 - CONFIG.spread), r.minimum), hi = r.total * (1 + CONFIG.spread);
-  return money(lo) + '–' + money(hi);
-}
-
-function estimate() {
-  var t = CONFIG.types[state.type];
-  var a = state.area;
-  if (!(a >= CONFIG.minArea)) return { error: 'Enter a home size of at least ' + CONFIG.minArea + ' sq ft.' };
-  if (a > CONFIG.maxArea) return { individual: true };
-  var lines = [];
-  var size = CONFIG.baseFee + a * CONFIG.ratePerSqFt;
-  lines.push(['Home size, ' + a.toLocaleString('en-US') + ' sq ft', size]);
-  var beds = state.beds * CONFIG.perBedroom, baths = state.baths * CONFIG.perBathroom;
-  lines.push(['Bedrooms × ' + state.beds, beds]);
-  lines.push(['Bathrooms × ' + fmtBaths(state.baths), baths]);
-  var sum = size + beds + baths;
-  if (t.factor !== 1) { lines.push([t.name + ' ' + pct(t.factor), sum * (t.factor - 1)]); sum *= t.factor; }
-  var c = find(CONFIG.conditions, state.condition);
-  if (c.factor !== 1) { lines.push(['Condition: ' + c.name.toLowerCase() + ' ' + pct(c.factor), sum * (c.factor - 1)]); sum *= c.factor; }
-  var f = find(t.frequencies, state.frequency);
-  if (f.factor !== 1) { lines.push([f.name + ' ' + pct(f.factor), sum * (f.factor - 1)]); sum *= f.factor; }
-  CONFIG.addons.forEach(function (ad) { if (state.addons[ad.id]) { lines.push([ad.name, ad.price]); sum += ad.price; } });
-  var minApplied = sum < t.minimum;
-  if (minApplied) sum = t.minimum;
-  return { total: sum, lines: lines, minApplied: minApplied, minimum: t.minimum };
+/* Price of one visit for a type and frequency with the current home details */
+function calc(type, freq) {
+  var t = CONFIG.types[type], size = find(CONFIG.sizes, state.size);
+  if (size.individual) return { individual: true };
+  var f = find(t.frequencies, freq), lines = [];
+  var base = t.prices[Math.min(state.beds, CONFIG.beds.max)][freq];
+  lines.push([t.name + ', ' + fmtBeds(state.beds) + ' bed, ' + f.name.toLowerCase(), base]);
+  var full = Math.floor(state.baths), half = state.baths % 1 ? 1 : 0;
+  var extra = Math.max(0, full - CONFIG.baths.included);
+  var sum = base;
+  if (extra && t.extraBath) { lines.push(['Extra bathrooms × ' + extra, extra * t.extraBath]); sum += extra * t.extraBath; }
+  if (half && t.halfBath) { lines.push(['Half bath', t.halfBath]); sum += t.halfBath; }
+  if (size.add[type]) { lines.push(['Home size, ' + size.name, size.add[type]]); sum += size.add[type]; }
+  var minApplied = sum < CONFIG.minimum;
+  if (minApplied) sum = CONFIG.minimum;
+  return { total: Math.ceil(sum), lines: lines, minApplied: minApplied };
 }
 
 function render() {
-  var r = estimate();
-  var price = $('price'), bd = $('breakdown');
-  var toReq = $('to-request'), toEst = $('to-estimate'), note = $('price-note');
-  var msg = $('area-msg'), area = $('area');
-  area.setAttribute('aria-invalid', r.error ? 'true' : 'false');
-  msg.className = r.error ? 'footnote is-error' : 'footnote';
-  msg.textContent = r.error || (r.individual ? 'Over ' + CONFIG.maxArea.toLocaleString('en-US') + ' sq ft we price each home individually.' : 'Living area in square feet, ' + CONFIG.minArea + ' to ' + CONFIG.maxArea.toLocaleString('en-US') + '.');
-  toReq.hidden = !!(r.error || r.individual);
+  var t = CONFIG.types[state.type];
+  var r = calc(state.type, state.frequency);
+  var price = $('price'), bd = $('breakdown'), note = $('price-note'), first = $('first-visit');
+  var toReq = $('to-request'), toEst = $('to-estimate');
+  toReq.hidden = !!r.individual;
   toEst.hidden = !r.individual;
-  setFill();
-  $('mbar-price').textContent = r.error ? 'Enter your home size' : (r.individual ? 'Individual estimate' : priceText(r) + ' per visit');
-  if (r.error) { price.innerHTML = '<span class="estimate__alt">Enter your home size</span>'; bd.innerHTML = ''; setTextUs('Hi GreenClover! I’d like a quote for a home cleaning.'); return; }
+  $('mbar-price').textContent = r.individual ? 'Individual estimate' : money(r.total) + ' per visit';
+  // per-visit price on each frequency tile
+  t.frequencies.forEach(function (f) {
+    var x = calc(state.type, f.id);
+    $('f-' + f.id + '-note').textContent = x.individual ? 'Individual estimate' : money(x.total) + ' per visit';
+  });
   if (r.individual) {
     price.innerHTML = '<span class="estimate__alt">Individual estimate</span>';
-    note.textContent = 'For homes over ' + CONFIG.maxArea.toLocaleString('en-US') + ' sq ft we prepare the price after a walkthrough.';
+    note.textContent = 'For homes over 10,000 sq ft we prepare the price after a walkthrough.';
+    first.innerHTML = '';
     bd.innerHTML = '';
     toEst.className = 'btn btn--primary';
     updateSummary(null);
     return;
   }
-  note.textContent = 'This is an estimate, not a final quote. We confirm the price after a Quick Walkthrough of your home (15 to 20 minutes).';
-  price.innerHTML = priceText(r) + ' <span class="estimate__per">per visit</span>';
+  note.textContent = 'This is a preliminary estimate, not a final quote. We confirm the price after a Quick Walkthrough of your home (15 to 20 minutes).';
+  price.innerHTML = money(r.total) + ' <span class="estimate__per">per visit</span>';
+  var fv = state.type === 'standard' && CONFIG.firstVisit ? calc('deep', CONFIG.firstVisit) : null;
+  first.innerHTML = fv ? 'Before regular visits, ' + find(CONFIG.types.deep.frequencies, CONFIG.firstVisit).name + ': <strong>' + money(fv.total) + '</strong>' : '';
   bd.innerHTML = r.lines.map(function (l) {
-    var v = l[1];
-    return '<li><span>' + l[0] + '</span><span>' + (v < 0 ? '−' + money(Math.round(-v)) : money(Math.round(v))) + '</span></li>';
-  }).join('') + (r.minApplied ? '<li><span>Minimum order</span><span>' + money(r.minimum) + '</span></li>' : '');
-  updateSummary(r);
+    return '<li><span>' + l[0] + '</span><span>' + money(l[1]) + '</span></li>';
+  }).join('') + (r.minApplied ? '<li><span>Minimum order</span><span>' + money(CONFIG.minimum) + '</span></li>' : '');
+  updateSummary(r, fv);
 }
 
-function updateSummary(r) {
+function updateSummary(r, fv) {
   var t = CONFIG.types[state.type];
-  var parts = [t.name, state.area.toLocaleString('en-US') + ' sq ft', state.beds + ' bed', fmtBaths(state.baths) + ' bath',
-    find(CONFIG.conditions, state.condition).name, find(t.frequencies, state.frequency).name];
-  var ad = CONFIG.addons.filter(function (a) { return state.addons[a.id]; }).map(function (a) { return a.name.toLowerCase(); });
-  if (ad.length) parts.push('add-ons: ' + ad.join(', '));
-  var p = r ? priceText(r) : 'individual estimate';
+  var parts = [t.name, fmtBeds(state.beds) + ' bed', fmtBaths(state.baths) + ' bath', find(CONFIG.sizes, state.size).name,
+    find(t.frequencies, state.frequency).name];
+  var p = r ? money(r.total) + ' per visit' : 'individual estimate';
   var details = parts.join(', ') + '.';
-  $('summary').textContent = 'Your estimate: ' + p + '. ' + details;
+  var text = 'Preliminary Estimate: ' + p + (fv ? ' (before regular visits, Initial Deep Cleaning ' + money(fv.total) + ')' : '') + '. ' + details;
+  $('summary').textContent = text;
+  $('r-estimate').value = text;
   setTextUs(r ? 'Hi GreenClover! I’d like to book a cleaning. My estimate: ' + p + '. ' + details
               : 'Hi GreenClover! I’d like an individual estimate. ' + details);
 }
@@ -293,43 +279,32 @@ function setTextUs(body) {
 
 function syncSteppers() {
   ['beds', 'baths'].forEach(function (k) {
-    var lim = CONFIG.limits[k];
-    $(k).textContent = k === 'baths' ? fmtBaths(state[k]) : state[k];
-    document.querySelector('[data-step="' + k + '"][data-dir="-1"]').disabled = state[k] <= lim[0];
-    document.querySelector('[data-step="' + k + '"][data-dir="1"]').disabled = state[k] >= lim[1];
+    var lim = CONFIG[k];
+    $(k).textContent = k === 'baths' ? fmtBaths(state[k]) : fmtBeds(state[k]);
+    document.querySelector('[data-step="' + k + '"][data-dir="-1"]').disabled = state[k] <= lim.min;
+    document.querySelector('[data-step="' + k + '"][data-dir="1"]').disabled = state[k] >= lim.max;
   });
 }
 
-function setFill() {
-  var r = $('area-range');
-  r.style.setProperty('--fill', ((r.value - r.min) / (r.max - r.min) * 100) + '%');
-}
+/* Home size options */
+state.size = defaultOf(CONFIG.sizes);
+$('size').innerHTML = CONFIG.sizes.map(function (s) {
+  return '<option value="' + s.id + '"' + (s.id === state.size ? ' selected' : '') + '>' + s.name + '</option>';
+}).join('');
 
 /* Events */
 document.getElementById('calc-form').addEventListener('change', function (e) {
   var el = e.target;
   if (el.name === 'type') { state.type = el.value; renderOptions(); }
   if (el.name === 'frequency') state.frequency = el.value;
-  if (el.name === 'condition') state.condition = el.value;
-  if (el.name === 'addon') state.addons[el.value] = el.checked;
-  render();
-});
-$('area').addEventListener('input', function () {
-  var v = parseInt(this.value, 10);
-  state.area = isNaN(v) ? 0 : v;
-  if (v >= CONFIG.minArea) $('area-range').value = Math.min(v, CONFIG.maxArea);
-  render();
-});
-$('area-range').addEventListener('input', function () {
-  state.area = parseInt(this.value, 10);
-  $('area').value = state.area;
+  if (el.name === 'size') state.size = el.value;
   render();
 });
 document.querySelectorAll('[data-step]').forEach(function (b) {
   b.addEventListener('click', function () {
     var k = b.getAttribute('data-step'), d = +b.getAttribute('data-dir');
-    var step = k === 'baths' ? 0.5 : 1, lim = CONFIG.limits[k];
-    state[k] = Math.min(lim[1], Math.max(lim[0], state[k] + d * step));
+    var step = k === 'baths' ? 0.5 : 1, lim = CONFIG[k];
+    state[k] = Math.min(lim.max, Math.max(lim.min, state[k] + d * step));
     syncSteppers(); render();
   });
 });
@@ -339,6 +314,7 @@ document.querySelectorAll('[data-step]').forEach(function (b) {
   var m = /[?&]type=(standard|deep)\b/.exec(location.search);
   if (m) { state.type = m[1]; $('type-' + m[1]).checked = true; }
 })();
+$('r-source').value = location.pathname;   // page the request was sent from
 
 /* Request form (demo, no sending) */
 $('r-phone').addEventListener('input', function () {

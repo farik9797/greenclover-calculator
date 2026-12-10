@@ -11,7 +11,7 @@
   --separator: #d2d2d7;
   --fill: rgba(118, 118, 128, 0.12);   /* segmented track, stepper */
   --fill-2: rgba(118, 118, 128, 0.2);  /* pressed, switch off */
-  --accent: #248a3d;        /* systemGreen, accessible variant */
+  --accent: #228238;        /* systemGreen, accessible variant: 4.86:1 with white */
   --accent-hover: #1e7a35;
   --accent-tint: rgba(52, 199, 89, 0.12);
   --accent-tint-2: rgba(52, 199, 89, 0.18);
@@ -132,30 +132,15 @@ legend.group__title { margin-bottom: 10px; }
 }
 .seg:has(#type-deep:checked) .seg__thumb { transform: translateX(100%); }
 
-/* Area */
-.area-input { display: flex; align-items: baseline; gap: 6px; }
-.area-input input {
-  width: 6.5ch; padding: 4px 0; border: 0; background: transparent; text-align: right;
-  font-size: 17px; font-variant-numeric: tabular-nums; color: var(--label);
-  -moz-appearance: textfield; appearance: textfield;
+/* Home size picker: native popup in an inset row, like an iOS menu row */
+.picker {
+  max-width: 60%; min-height: 32px; padding: 4px 10px; border: 0; border-radius: 8px; background: var(--fill); cursor: pointer;
+  font: inherit; font-size: 17px; color: var(--label);
+  transition: background-color var(--t-fast) var(--ease);
 }
-.area-input input::-webkit-outer-spin-button, .area-input input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
-.area-input input:focus-visible { outline: none; }
-.row:has(.area-input input:focus-visible) { box-shadow: inset 0 0 0 2px var(--focus); border-radius: var(--r-cell); }
-.area-input input[aria-invalid="true"] { color: var(--danger); }
-.area-input span { color: var(--label-2); }
-
-.slider { --fill: 18%; width: 100%; height: 44px; margin: 0; background: transparent; cursor: pointer; -webkit-appearance: none; appearance: none; }
-.slider::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: linear-gradient(to right, var(--accent) var(--fill), var(--fill-2) var(--fill)); }
-.slider::-moz-range-track { height: 4px; border-radius: 2px; background: var(--fill-2); }
-.slider::-moz-range-progress { height: 4px; border-radius: 2px; background: var(--accent); }
-.slider::-webkit-slider-thumb { -webkit-appearance: none; width: 28px; height: 28px; margin-top: -12px; border-radius: 50%; background: var(--knob); border: 0; box-shadow: var(--shadow-knob); transition: transform var(--t-fast) var(--ease); }
-.slider::-moz-range-thumb { width: 28px; height: 28px; border-radius: 50%; background: var(--knob); border: 0; box-shadow: var(--shadow-knob); }
-.slider:active::-webkit-slider-thumb { transform: scale(1.1); }
-.slider:focus-visible { outline: none; }
-.slider:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 4px color-mix(in srgb, var(--focus) 50%, transparent); }
-.slider:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 4px color-mix(in srgb, var(--focus) 50%, transparent); }
-.slider-row { padding-top: 0; padding-bottom: 4px; }
+.picker:hover { background: var(--fill-2); }
+.picker:focus-visible { outline: 3px solid color-mix(in srgb, var(--focus) 60%, transparent); outline-offset: 2px; }
+.picker option { color: var(--label); background: var(--surface); }
 
 /* Stepper */
 .stepper { display: inline-grid; grid-template-columns: 47px 1px 47px; align-items: center; height: 32px; border-radius: 8px; background: var(--fill); }
@@ -219,6 +204,9 @@ label.row:has(.switch:disabled) .row__label { color: var(--label-2); }
 }
 .estimate__per { display: block; margin-top: 2px; font-family: var(--font); font-size: 15px; font-weight: 400; letter-spacing: -0.016em; color: var(--label-2); }
 .estimate__alt { display: block; font-size: 28px; line-height: 1.15; }
+.estimate__first { font-size: 15px; line-height: 1.4; letter-spacing: -0.016em; color: var(--label-2); }
+.estimate__first:empty { display: none; }
+.estimate__first strong { font-weight: 600; color: var(--label); font-variant-numeric: tabular-nums; }
 .estimate__note, .extra { font-size: 14px; line-height: 1.43; letter-spacing: -0.016em; color: var(--label-2); }
 .breakdown { list-style: none; margin: 0; padding: 0; display: grid; font-size: 15px; letter-spacing: -0.016em; }
 .breakdown:empty { display: none; }
